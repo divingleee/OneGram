@@ -68,16 +68,19 @@ final class AppUpdater: ObservableObject {
         downloadState = .downloading
         do {
             let package = try await GitHubUpdates.download(update)
-            guard self.update == update else {
-                try? FileManager.default.removeItem(at: package.deletingLastPathComponent())
-                return
-            }
+            guard self.update == update else { return }
             downloadState = .ready(package)
         } catch {
             guard self.update == update else { return }
-            let message = error is GitHubUpdates.DownloadError
-                ? "安装包校验失败，请重新下载。"
-                : "下载失败，请稍后重试。"
+            let message: String
+            switch error {
+            case GitHubUpdates.DownloadError.invalidPackage:
+                message = "安装包校验失败，请重新下载。"
+            case CocoaError.fileWriteNoPermission:
+                message = "无法保存到「下载」文件夹，请检查写入权限。"
+            default:
+                message = "下载失败，请稍后重试。"
+            }
             downloadState = .failed(message)
         }
     }

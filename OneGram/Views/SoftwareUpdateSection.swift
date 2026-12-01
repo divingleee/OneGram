@@ -86,7 +86,7 @@ struct SoftwareUpdateSection: View {
             switch updater.downloadState {
             case .idle: return "可更新至 \(update.tag)"
             case .downloading: return "正在下载安装包…"
-            case .ready: return "打开安装包后，退出 OneGram，再将新版拖到「应用程序」替换。"
+            case .ready: return "已保存到「下载」。打开安装包后，退出 OneGram，再将新版拖到「应用程序」替换。"
             case .failed(let message): return message
             }
         }

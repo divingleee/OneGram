@@ -60,7 +60,8 @@ nonisolated enum GitHubUpdates {
     @concurrent
     static func download(_ update: AppUpdate) async throws -> URL {
         let request = URLRequest(url: update.downloadURL, timeoutInterval: 60)
-        let (temporaryURL, response) = try await URLSession.shared.download(for: request)
+        let (downloadedURL, response) = try await URLSession.shared.download(for: request)
+        var temporaryURL = downloadedURL
         let files = FileManager.default
         defer { try? files.removeItem(at: temporaryURL) }
         try validate(response)
@@ -70,23 +71,28 @@ nonisolated enum GitHubUpdates {
             throw DownloadError.invalidPackage
         }
 
-        let directory = try files.url(for: .itemReplacementDirectory, in: .userDomainMask,
-                                      appropriateFor: temporaryURL, create: true)
+        var values = URLResourceValues()
+        values.quarantineProperties = [
+            kLSQuarantineTypeKey as String: kLSQuarantineTypeWebDownload as String,
+            kLSQuarantineAgentNameKey as String: "OneGram",
+            kLSQuarantineOriginURLKey as String: update.pageURL,
+            kLSQuarantineDataURLKey as String: update.downloadURL
+        ]
+        try temporaryURL.setResourceValues(values)
+
+        let directory = try files.url(for: .downloadsDirectory, in: .userDomainMask,
+                                      appropriateFor: nil, create: true)
+        let name = (update.filename as NSString).deletingPathExtension
         var packageURL = directory.appending(component: update.filename)
-        do {
-            try files.moveItem(at: temporaryURL, to: packageURL)
-            var values = URLResourceValues()
-            values.quarantineProperties = [
-                kLSQuarantineTypeKey as String: kLSQuarantineTypeWebDownload as String,
-                kLSQuarantineAgentNameKey as String: "OneGram",
-                kLSQuarantineOriginURLKey as String: update.pageURL,
-                kLSQuarantineDataURLKey as String: update.downloadURL
-            ]
-            try packageURL.setResourceValues(values)
-            return packageURL
-        } catch {
-            try? files.removeItem(at: directory)
-            throw error
+        var copyNumber = 2
+        while true {
+            do {
+                try files.moveItem(at: temporaryURL, to: packageURL)
+                return packageURL
+            } catch CocoaError.fileWriteFileExists {
+                packageURL = directory.appending(component: "\(name) (\(copyNumber)).dmg")
+                copyNumber += 1
+            }
         }
     }
 

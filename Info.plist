@@ -4,5 +4,7 @@
 <dict>
 	<key>OneGramReleaseTag</key>
 	<string>$(ONEGRAM_RELEASE_TAG)</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>OneGram 将更新安装包保存到「下载」文件夹。</string>
 </dict>
 </plist>
