@@ -14,6 +14,8 @@ import SwiftUI    // Binding
 // 界面相关的状态都要求在主线程改动，这样能避免多线程竞争。
 @MainActor
 final class AppSettings: ObservableObject {
+    static let refreshIntervalOptions = [1, 2, 3, 5]
+    static let processDisplayCountOptions = [10, 20, 30, 50]
 
     /// 设置变化的原因。ViewModel 靠它区分「要不要重建采集基线」。
     enum Change {
@@ -30,6 +32,9 @@ final class AppSettings: ObservableObject {
     private enum Key {
         static let metrics = "enabledMetrics"    // 勾选了哪些指标
         static let interval = "refreshInterval"  // 刷新间隔（秒）
+        static let processInterval = "processRefreshInterval"
+        static let processDisplayCount = "processDisplayCount"
+        static let quickMenu = "showQuickMenu"
         static let dockIcon = "showDockIcon"     // 是否在 Dock 中显示图标
         static let menuBarIcon = "showMenuBarIcon" // 是否在菜单栏显示小狗图标
         static let textColor = "menuBarTextColor"  // 菜单栏文字颜色（白 / 黑）
@@ -54,6 +59,27 @@ final class AppSettings: ObservableObject {
             guard refreshInterval != oldValue else { return }
             defaults.set(refreshInterval, forKey: Key.interval)
             onChange?(.interval)    // 通知 ViewModel：只是间隔变了，不要清空数据
+        }
+    }
+
+    @Published var processRefreshInterval: Int {
+        didSet {
+            guard processRefreshInterval != oldValue else { return }
+            defaults.set(processRefreshInterval, forKey: Key.processInterval)
+        }
+    }
+
+    @Published var processDisplayCount: Int {
+        didSet {
+            guard processDisplayCount != oldValue else { return }
+            defaults.set(processDisplayCount, forKey: Key.processDisplayCount)
+        }
+    }
+
+    @Published var showQuickMenu: Bool {
+        didSet {
+            guard showQuickMenu != oldValue else { return }
+            defaults.set(showQuickMenu, forKey: Key.quickMenu)
         }
     }
 
@@ -118,6 +144,11 @@ final class AppSettings: ObservableObject {
         // double(forKey:) 在没存过时返回 0，所以用 > 0 判断，否则用默认 2 秒。
         let interval = defaults.double(forKey: Key.interval)
         self.refreshInterval = interval > 0 ? interval : 2.0
+        let processInterval = defaults.integer(forKey: Key.processInterval)
+        self.processRefreshInterval = Self.refreshIntervalOptions.contains(processInterval) ? processInterval : 2
+        let displayCount = defaults.integer(forKey: Key.processDisplayCount)
+        self.processDisplayCount = Self.processDisplayCountOptions.contains(displayCount) ? displayCount : 20
+        self.showQuickMenu = defaults.bool(forKey: Key.quickMenu)
 
         // object(forKey:) 返回 Any?，转成 Bool 判断；没存过时默认 true（显示 Dock 图标）。
         self.showDockIcon = defaults.object(forKey: Key.dockIcon) as? Bool ?? true

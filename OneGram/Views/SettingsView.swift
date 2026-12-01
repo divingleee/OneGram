@@ -59,19 +59,42 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
             }
 
+            Section("点击菜单栏图标") {
+                Toggle("在独立窗口打开进程监控", isOn: $settings.showQuickMenu)
+
+                Text("开启后，点击菜单栏图标，再选择「进程监控」打开窗口。")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+
         case .sampling:
-            Section("采样") {
+            Section("菜单栏指标") {
                 Picker("刷新间隔", selection: $settings.refreshInterval) {
-                    Text("1 秒").tag(1.0)
-                    Text("2 秒").tag(2.0)
-                    Text("3 秒").tag(3.0)
-                    Text("5 秒").tag(5.0)
+                    ForEach(AppSettings.refreshIntervalOptions, id: \.self) { seconds in
+                        Text("\(seconds) 秒").tag(Double(seconds))
+                    }
                 }
                 .pickerStyle(.inline)
 
-                Text("只采集已勾选的指标；全部关闭时应用不做任何采样。")
+                Text("关闭全部指标时，停止采集菜单栏指标。")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+            }
+
+            Section("进程监控") {
+                Picker("刷新间隔", selection: $settings.processRefreshInterval) {
+                    ForEach(AppSettings.refreshIntervalOptions, id: \.self) { seconds in
+                        Text("\(seconds) 秒").tag(seconds)
+                    }
+                }
+                .pickerStyle(.inline)
+
+                Picker("展示进程数", selection: $settings.processDisplayCount) {
+                    ForEach(AppSettings.processDisplayCountOptions, id: \.self) { count in
+                        Text("\(count)").tag(count)
+                    }
+                }
+                .pickerStyle(.inline)
             }
 
         case .general:

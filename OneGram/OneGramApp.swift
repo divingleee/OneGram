@@ -74,5 +74,12 @@ struct OneGramApp: App {
         Settings {
             SettingsView(settings: viewModel.settings, launchAtLogin: launchAtLogin, updater: appDelegate.updater)
         }
+
+        Window("OneGram 进程监控", id: ProcessMonitorView.windowID) {
+            ProcessMonitorView(settings: viewModel.settings, isStandalone: true)
+        }
+        .defaultLaunchBehavior(.suppressed)
+        .defaultPosition(.center)
+        .windowResizability(.contentSize)
     }
 }
