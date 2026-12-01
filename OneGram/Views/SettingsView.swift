@@ -17,6 +17,7 @@ struct SettingsView: View {
     // @ObservedObject：对象变化时这个界面会自动刷新。
     @ObservedObject var settings: AppSettings
     @ObservedObject var launchAtLogin: LaunchAtLogin
+    @ObservedObject var updater: AppUpdater
 
     var body: some View {
         // Form 是 macOS 设置界面的标准容器，
@@ -79,6 +80,8 @@ struct SettingsView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+
+            SoftwareUpdateSection(updater: updater)
         }
         // 分组式表单样式，是 macOS 设置窗口的经典外观。
         .formStyle(.grouped)

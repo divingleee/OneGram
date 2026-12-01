@@ -15,6 +15,7 @@ import SwiftUI   // 提供界面与 App / Scene 等类型
 // SwiftUI 的 App 生命周期里没有直接的“启动完成”回调，
 // 但可以通过 NSApplicationDelegateAdaptor 塞一个传统的 AppKit 代理进来。
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    let updater = AppUpdater()
 
     // App 启动完成后执行：读取用户上次对 Dock 图标的选择并应用。
     // （初始形态由 Info.plist 的 LSUIElement 决定，运行时再用代码修正。）
@@ -24,6 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // 导致“偏好设置点了打不开”。
     func applicationDidFinishLaunching(_ notification: Notification) {
         DockIconController.applySaved()
+        updater.startAutomaticChecks()
     }
 
     // 这是一个没有窗口的菜单栏 App，不需要保存/恢复窗口状态。
@@ -70,7 +72,7 @@ struct OneGramApp: App {
         // Settings 是 macOS 原生首选项窗口：⌘, 或点击「偏好设置…」时出现。
         // 系统会自动记住它的位置，并且不会出现在 Dock / 程序切换里。
         Settings {
-            SettingsView(settings: viewModel.settings, launchAtLogin: launchAtLogin)
+            SettingsView(settings: viewModel.settings, launchAtLogin: launchAtLogin, updater: appDelegate.updater)
         }
     }
 }

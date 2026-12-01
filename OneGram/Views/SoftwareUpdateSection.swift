@@ -1,0 +1,101 @@
+import SwiftUI
+
+struct SoftwareUpdateSection: View {
+    @ObservedObject var updater: AppUpdater
+
+    var body: some View {
+        Section("软件更新") {
+            LabeledContent {
+                updateAction
+            } label: {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("当前版本 \(updater.currentTag)")
+                        .monospacedDigit()
+                        .textSelection(.enabled)
+
+                    Text(status)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            if let update = updater.update {
+                Link(destination: update.pageURL) {
+                    HStack(spacing: 4) {
+                        Text("查看更新说明")
+                        Image(systemName: "arrow.up.right")
+                            .font(.system(size: 8, weight: .medium))
+                            .accessibilityHidden(true)
+                    }
+                    .font(.caption)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var updateAction: some View {
+        if updater.update == nil {
+            Button {
+                Task { await updater.checkForUpdates() }
+            } label: {
+                actionLabel(updater.checkState == .checking ? "检查中…" : "检查更新")
+            }
+            .disabled(updater.checkState == .checking)
+        } else {
+            switch updater.downloadState {
+            case .idle, .failed:
+                Button {
+                    Task { await updater.downloadUpdate() }
+                } label: {
+                    actionLabel("立即更新")
+                }
+                .buttonStyle(.borderedProminent)
+                .overlay(alignment: .topTrailing) {
+                    Circle()
+                        .fill(.red)
+                        .strokeBorder(.background, lineWidth: 1.5)
+                        .frame(width: 10, height: 10)
+                        .offset(x: 3, y: -3)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            case .downloading:
+                ProgressView()
+                    .controlSize(.small)
+                    .frame(minWidth: 68)
+                    .accessibilityLabel("正在下载安装包")
+            case .ready(let package):
+                Button {
+                    updater.openInstaller(package)
+                } label: {
+                    actionLabel("打开安装包")
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }
+    }
+
+    private func actionLabel(_ title: String) -> some View {
+        Text(title)
+            .frame(minWidth: 68)
+    }
+
+    private var status: String {
+        if let update = updater.update {
+            switch updater.downloadState {
+            case .idle: return "可更新至 \(update.tag)"
+            case .downloading: return "正在下载安装包…"
+            case .ready: return "打开安装包后，退出 OneGram，再将新版拖到「应用程序」替换。"
+            case .failed(let message): return message
+            }
+        }
+
+        switch updater.checkState {
+        case .idle: return "每天自动检查更新"
+        case .checking: return "正在检查新版本…"
+        case .complete: return "已是最新版本"
+        case .failed: return "检查失败，请重试"
+        }
+    }
+}

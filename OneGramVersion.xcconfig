@@ -1,0 +1,3 @@
+// 本地构建默认使用当前发布 tag。GitHub Actions 打包时以触发发布的 tag 覆盖。
+ONEGRAM_RELEASE_TAG = v0.0.5
+MARKETING_VERSION = 0.0.5
