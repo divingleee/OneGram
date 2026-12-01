@@ -12,10 +12,10 @@
 //  为什么画成一张图：MenuBarExtra 的 label 只支持 Text / Image，装不下多行布局。
 //
 //  图片**不是**模板图（isTemplate = false）：左侧 App 图标是彩色图、带白色圆角底，
-//  按模板渲染会被压成纯色方块，所以文字颜色自己画上去（自动 / 黑 / 白，见 MenuBarTextColor）。
+//  按模板渲染会被压成纯色方块，所以按 MenuBarTextColor 指定的颜色绘制文字。
 //
 //  流程：makeColumns（组装文案）→ layout（测量 + 盒式布局，产出绝对坐标）→ draw（落笔）。
-//  内容没变时直接复用上次的 NSImage（缓存键 = 各列文字 + 图标开关 + 深浅色）。
+//  内容没变时直接复用上次的 NSImage（缓存键 = 各列文字 + 图标开关 + 文字颜色）。
 //
 //  ★ 字体 / 大小 / 间距都在 Style.current 里调。
 //
@@ -60,7 +60,7 @@ enum MenuBarLabelRenderer {
         let metricColumnWidth: CGFloat = 35    // 固定宽度，数值变化时不撑宽菜单栏
         let networkColumnWidth: CGFloat = 35    // 0 = 按内容自适应
 
-        /// 调试用：给上 / 下两块涂色。打开后文字固定黑色、不再跟随深浅色。
+        /// 调试用：给上 / 下两块涂色，文字固定为黑色。
         let showsBlockBackgrounds = false
         let upperBlockColor = NSColor(srgbRed: 0.74, green: 0.85, blue: 1.00, alpha: 1)
         let lowerBlockColor = NSColor(srgbRed: 1.00, green: 0.76, blue: 0.76, alpha: 1)
@@ -70,21 +70,6 @@ enum MenuBarLabelRenderer {
     private static let style = Style.current
 
     // MARK: - 通用取值
-
-    /// 菜单栏是不是深色。文字颜色设为「自动」时据此选黑 / 白。
-    private static var menuBarIsDark: Bool {
-        NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-    }
-
-    /// 解析最终的文字 / 分隔线颜色：
-    /// auto → 按菜单栏深浅色选黑 / 白；black / white → 用户指定。
-    private static func inkColor(for textColor: MenuBarTextColor) -> NSColor {
-        switch textColor {
-        case .auto:  return menuBarIsDark ? .white : .black
-        case .black: return .black
-        case .white: return .white
-        }
-    }
 
     /// 图标按 iconSize 缩放后的宽度（保持原图比例）。
     private static func iconWidth(_ image: NSImage) -> CGFloat {
@@ -176,21 +161,19 @@ enum MenuBarLabelRenderer {
         metrics: SystemMetrics,
         enabled: Set<MetricType>,
         showIcon: Bool = true,
-        textColor: MenuBarTextColor = .auto
+        textColor: MenuBarTextColor = .white
     ) -> NSImage {
         let columns = makeColumns(metrics: metrics, enabled: enabled)
         // 一个指标都没勾选时，即使用户关掉了图标也强制画：否则菜单栏上是点不到的空白项。
         let drawIcon = showIcon || columns.isEmpty
 
         // 数值经常连续几次不变（如 CPU 一直是 18%），缓存能跳过全部绘制。
-        // 键里带上颜色设置和当前深浅色：auto 下系统切换深浅色时也要重画。
-        let ink = inkColor(for: textColor)
-        let key = cacheKey(for: columns, drawIcon: drawIcon)
-            + "#\(textColor.rawValue)\(menuBarIsDark ? "d" : "l")"
+        let key = cacheKey(for: columns, drawIcon: drawIcon) + "#\(textColor.rawValue)"
         if key == cachedKey, let cachedImage {
             return cachedImage
         }
 
+        let ink: NSColor = textColor == .white ? .white : .black
         let plan = layout(columns: columns, drawIcon: drawIcon, ink: ink)
         let image = draw(plan, ink: ink)
         cachedKey = key

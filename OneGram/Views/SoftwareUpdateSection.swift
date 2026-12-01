@@ -5,6 +5,18 @@ struct SoftwareUpdateSection: View {
 
     var body: some View {
         Section("软件更新") {
+            Toggle(isOn: $updater.automaticallyChecksForUpdates) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("自动检查更新")
+                    Text("每天检查一次")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .accessibilityLabel("自动检查更新")
+            .accessibilityHint("每天检查一次，启动时也会检查。")
+            .help("开启后，OneGram 也会在每次启动时检查新版本。")
+
             LabeledContent {
                 updateAction
             } label: {
@@ -13,9 +25,11 @@ struct SoftwareUpdateSection: View {
                         .monospacedDigit()
                         .textSelection(.enabled)
 
-                    Text(status)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    if let status {
+                        Text(status)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
 
@@ -65,11 +79,11 @@ struct SoftwareUpdateSection: View {
                     .controlSize(.small)
                     .frame(minWidth: 68)
                     .accessibilityLabel("正在下载安装包")
-            case .ready(let package):
+            case .ready(let package, let opened):
                 Button {
                     updater.openInstaller(package)
                 } label: {
-                    actionLabel("打开安装包")
+                    actionLabel(opened ? "再次打开" : "打开安装包")
                 }
                 .buttonStyle(.borderedProminent)
             }
@@ -81,18 +95,19 @@ struct SoftwareUpdateSection: View {
             .frame(minWidth: 68)
     }
 
-    private var status: String {
+    private var status: String? {
         if let update = updater.update {
             switch updater.downloadState {
             case .idle: return "可更新至 \(update.tag)"
             case .downloading: return "正在下载安装包…"
-            case .ready: return "已保存到「下载」。打开安装包后，退出 OneGram，再将新版拖到「应用程序」替换。"
+            case .ready(_, true): return "已保存到「下载」。退出 OneGram 后，将新版拖到「应用程序」替换。"
+            case .ready(_, false): return "安装包已保存到「下载」。打开失败，可重试。"
             case .failed(let message): return message
             }
         }
 
         switch updater.checkState {
-        case .idle: return "每天自动检查更新"
+        case .idle: return nil
         case .checking: return "正在检查新版本…"
         case .complete: return "已是最新版本"
         case .failed: return "检查失败，请重试"

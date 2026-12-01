@@ -9,18 +9,35 @@ final class AppUpdater: ObservableObject {
     }
 
     enum DownloadState: Equatable {
-        case idle, downloading, ready(URL), failed(String)
+        case idle, downloading, ready(URL, opened: Bool), failed(String)
     }
 
     @Published private(set) var update: AppUpdate?
     @Published private(set) var checkState = CheckState.idle
     @Published private(set) var downloadState = DownloadState.idle
+    @Published var automaticallyChecksForUpdates: Bool {
+        didSet {
+            guard automaticallyChecksForUpdates != oldValue else { return }
+            defaults.set(automaticallyChecksForUpdates, forKey: Self.automaticChecksKey)
+            if automaticallyChecksForUpdates {
+                startAutomaticChecks()
+            } else {
+                checkLoop?.cancel()
+                checkLoop = nil
+            }
+        }
+    }
 
     let currentTag: String
     private let currentVersion: ReleaseVersion?
+    private let defaults: UserDefaults
+    private static let automaticChecksKey = "automaticallyChecksForUpdates"
     private var checkLoop: Task<Void, Never>?
+    private var activeCheck: Task<Void, Never>?
 
-    init(bundle: Bundle = .main) {
+    init(bundle: Bundle = .main, defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        automaticallyChecksForUpdates = defaults.object(forKey: Self.automaticChecksKey) as? Bool ?? true
         let releaseTag = bundle.object(forInfoDictionaryKey: "OneGramReleaseTag") as? String
         let marketingVersion = bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
         currentTag = releaseTag.flatMap { ReleaseVersion($0) == nil ? nil : $0 } ?? marketingVersion ?? "—"
@@ -28,7 +45,7 @@ final class AppUpdater: ObservableObject {
     }
 
     func startAutomaticChecks() {
-        guard checkLoop == nil else { return }
+        guard automaticallyChecksForUpdates, checkLoop == nil else { return }
         checkLoop = Task { [weak self] in
             while !Task.isCancelled {
                 await self?.checkForUpdates()
@@ -44,7 +61,19 @@ final class AppUpdater: ObservableObject {
     }
 
     func checkForUpdates() async {
-        guard checkState != .checking else { return }
+        if let activeCheck {
+            await activeCheck.value
+            return
+        }
+
+        // 自动和手动检查共用正在进行的请求。关闭开关后只停止后续定时检查。
+        let task = Task { await performCheck() }
+        activeCheck = task
+        await task.value
+    }
+
+    private func performCheck() async {
+        defer { activeCheck = nil }
         guard let currentVersion else {
             checkState = .failed
             return
@@ -69,7 +98,7 @@ final class AppUpdater: ObservableObject {
         do {
             let package = try await GitHubUpdates.download(update)
             guard self.update == update else { return }
-            downloadState = .ready(package)
+            openInstaller(package)
         } catch {
             guard self.update == update else { return }
             let message: String
@@ -86,8 +115,10 @@ final class AppUpdater: ObservableObject {
     }
 
     func openInstaller(_ package: URL) {
-        if !NSWorkspace.shared.open(package) {
-            downloadState = .failed("无法打开安装包，请重新下载。")
+        guard FileManager.default.fileExists(atPath: package.path) else {
+            downloadState = .failed("找不到安装包，请重新下载。")
+            return
         }
+        downloadState = .ready(package, opened: NSWorkspace.shared.open(package))
     }
 }
