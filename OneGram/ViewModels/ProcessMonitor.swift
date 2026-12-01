@@ -1,0 +1,59 @@
+import Combine
+import Darwin
+import Foundation
+
+@MainActor
+final class ProcessMonitor: ObservableObject {
+    @Published private(set) var snapshot: ProcessCollector.Snapshot?
+    private var samplingTask: Task<Void, Never>?
+
+    deinit {
+        samplingTask?.cancel()
+    }
+
+    func setVisible(_ visible: Bool) {
+        guard visible else {
+            guard let samplingTask else { return }
+            samplingTask.cancel()
+            self.samplingTask = nil
+            snapshot = nil
+            return
+        }
+        guard samplingTask == nil else { return }
+
+        samplingTask = Task { [weak self] in
+            let collector = ProcessCollector()
+            let clock = ContinuousClock()
+
+            if let baseline = await ProcessMonitorCommands.processes(), !Task.isCancelled {
+                _ = await collector.capture(baseline)
+            }
+
+            while !Task.isCancelled {
+                let deadline = clock.now.advanced(by: .seconds(2))
+                let network = await ProcessMonitorCommands.network()
+                guard !Task.isCancelled else { break }
+                let processes = await ProcessMonitorCommands.processes()
+                guard !Task.isCancelled else { break }
+                let sample = await collector.capture(processes ?? Data(), network: network)
+                guard !Task.isCancelled else { break }
+                self?.snapshot = sample
+
+                try? await clock.sleep(until: deadline, tolerance: .milliseconds(120))
+            }
+        }
+    }
+
+    func terminate(_ process: ProcessSample) async -> String {
+        guard process.canTerminate else { return "此进程无法从 OneGram 结束。" }
+        // 系统可能重用 PID。发送信号前核对进程的启动时间和所属用户。
+        guard let current = await ProcessMonitorCommands.processes(pid: process.id.pid),
+              ProcessCollector.matches(process, output: current) else {
+            return "该进程已退出或已更换，请刷新后再试。"
+        }
+        guard kill(process.id.pid, SIGTERM) == 0 else {
+            return "无法结束 \(process.name)。"
+        }
+        return "已向 \(process.name) 发送结束请求。"
+    }
+}

@@ -60,7 +60,7 @@ struct OneGramApp: App {
         //   - 第一个闭包 { }  = 点击后弹出的内容
         //   - label: 闭包      = 菜单栏上直接显示的图标与文字（常驻可见）
         MenuBarExtra {
-            MenuBarContentView(settings: viewModel.settings)
+            MenuBarContentView()
         } label: {
             MenuBarLabelView(viewModel: viewModel, settings: viewModel.settings)
         }
