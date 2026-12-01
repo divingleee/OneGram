@@ -12,6 +12,10 @@ enum ProcessMonitorCommands {
         await run("/usr/bin/nettop", ["-P", "-L", "2", "-d", "-n", "-x", "-J", "bytes_in", "-s", "1"])
     }
 
+    static func ports() async -> Data? {
+        await run("/usr/sbin/lsof", ["-nP", "-iTCP", "-iUDP", "-Fpn"])
+    }
+
     private static func run(_ executable: String, _ arguments: [String]) async -> Data? {
         guard !Task.isCancelled else { return nil }
         let process = Process()

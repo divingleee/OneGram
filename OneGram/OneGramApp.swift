@@ -60,7 +60,7 @@ struct OneGramApp: App {
         //   - 第一个闭包 { }  = 点击后弹出的内容
         //   - label: 闭包      = 菜单栏上直接显示的图标与文字（常驻可见）
         MenuBarExtra {
-            MenuBarContentView()
+            MenuBarContentView(settings: viewModel.settings)
         } label: {
             MenuBarLabelView(viewModel: viewModel, settings: viewModel.settings)
         }
@@ -74,5 +74,12 @@ struct OneGramApp: App {
         Settings {
             SettingsView(settings: viewModel.settings, launchAtLogin: launchAtLogin, updater: appDelegate.updater)
         }
+
+        Window("OneGram 进程监控", id: ProcessMonitorView.windowID) {
+            ProcessMonitorView(settings: viewModel.settings, isStandalone: true)
+        }
+        .defaultLaunchBehavior(.suppressed)
+        .defaultPosition(.center)
+        .windowResizability(.contentSize)
     }
 }

@@ -11,10 +11,11 @@ actor ProcessCollector {
     private var previousTime: TimeInterval?
     private var appNames: [String: String] = [:]
 
-    func capture(_ output: Data, network: Data? = nil) -> Snapshot {
+    func capture(_ output: Data, network: Data? = nil, ports: Data? = nil) -> Snapshot {
         let time = ProcessInfo.processInfo.systemUptime
         let elapsed = previousTime.map { time - $0 } ?? 0
         let rates = network.flatMap(Self.downloadRates)
+        let localPorts = ports.map(Self.localPorts) ?? [:]
         let records = Self.records(from: output)
         var currentCPU: [ProcessIdentity: Double] = [:]
         let rows = records.map { record in
@@ -25,7 +26,8 @@ actor ProcessCollector {
             return ProcessSample(
                 id: record.id, name: record.name, appName: appName(for: record.executable),
                 user: record.user, userID: record.userID, cpuPercent: percent,
-                memoryBytes: record.memoryBytes, downloadRate: rates.map { $0[record.id.pid] ?? 0 }
+                memoryBytes: record.memoryBytes, downloadRate: rates.map { $0[record.id.pid] ?? 0 },
+                localPorts: localPorts[record.id.pid] ?? []
             )
         }
 
@@ -123,5 +125,23 @@ actor ProcessCollector {
             rates[pid] = count
         }
         return sample >= 2 ? rates : nil
+    }
+
+    private nonisolated static func localPorts(from output: Data) -> [pid_t: [UInt16]] {
+        var ports: [pid_t: Set<UInt16>] = [:]
+        var pid: pid_t?
+        for field in String(decoding: output, as: UTF8.self).split(whereSeparator: \.isNewline) {
+            if field.first == "p" {
+                pid = pid_t(field.dropFirst())
+            } else if field.first == "n", let pid {
+                let endpoint = field.dropFirst()
+                let local = endpoint.range(of: "->").map { endpoint[..<$0.lowerBound] } ?? endpoint
+                // IPv6 的地址部分也含冒号，端口总是在最后一个冒号之后。
+                guard let separator = local.lastIndex(of: ":"),
+                      let port = UInt16(local[local.index(after: separator)...]), port > 0 else { continue }
+                ports[pid, default: []].insert(port)
+            }
+        }
+        return ports.mapValues { $0.sorted() }
     }
 }

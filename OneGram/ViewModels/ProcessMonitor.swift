@@ -5,7 +5,12 @@ import Foundation
 @MainActor
 final class ProcessMonitor: ObservableObject {
     @Published private(set) var snapshot: ProcessCollector.Snapshot?
+    private let settings: AppSettings
     private var samplingTask: Task<Void, Never>?
+
+    init(settings: AppSettings) {
+        self.settings = settings
+    }
 
     deinit {
         samplingTask?.cancel()
@@ -20,6 +25,7 @@ final class ProcessMonitor: ObservableObject {
             return
         }
         guard samplingTask == nil else { return }
+        let settings = self.settings
 
         samplingTask = Task { [weak self] in
             let collector = ProcessCollector()
@@ -30,12 +36,14 @@ final class ProcessMonitor: ObservableObject {
             }
 
             while !Task.isCancelled {
-                let deadline = clock.now.advanced(by: .seconds(2))
+                let deadline = clock.now.advanced(by: .seconds(settings.processRefreshInterval))
                 let network = await ProcessMonitorCommands.network()
                 guard !Task.isCancelled else { break }
+                async let ports = ProcessMonitorCommands.ports()
                 let processes = await ProcessMonitorCommands.processes()
+                let portOutput = await ports
                 guard !Task.isCancelled else { break }
-                let sample = await collector.capture(processes ?? Data(), network: network)
+                let sample = await collector.capture(processes ?? Data(), network: network, ports: portOutput)
                 guard !Task.isCancelled else { break }
                 self?.snapshot = sample
 
@@ -44,16 +52,17 @@ final class ProcessMonitor: ObservableObject {
         }
     }
 
-    func terminate(_ process: ProcessSample) async -> String {
-        guard process.canTerminate else { return "此进程无法从 OneGram 结束。" }
+    func terminate(_ process: ProcessSample, force: Bool) async -> String {
+        if let restriction = process.terminationRestriction { return restriction }
         // 系统可能重用 PID。发送信号前核对进程的启动时间和所属用户。
         guard let current = await ProcessMonitorCommands.processes(pid: process.id.pid),
               ProcessCollector.matches(process, output: current) else {
             return "该进程已退出或已更换，请刷新后再试。"
         }
-        guard kill(process.id.pid, SIGTERM) == 0 else {
-            return "无法结束 \(process.name)。"
+        let action = force ? "强制结束" : "结束"
+        guard kill(process.id.pid, force ? SIGKILL : SIGTERM) == 0 else {
+            return "无法\(action) \(process.name)。"
         }
-        return "已向 \(process.name) 发送结束请求。"
+        return "已向 \(process.name) 发送\(action)请求。"
     }
 }
