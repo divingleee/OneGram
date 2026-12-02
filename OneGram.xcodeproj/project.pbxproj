@@ -84,10 +84,11 @@
 				};
 			};
 			buildConfigurationList = 6197BAB4305BC89A00D52F25 /* Build configuration list for PBXProject "OneGram" */;
-			developmentRegion = en;
+			developmentRegion = "zh-Hans";
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				"zh-Hans",
 				Base,
 			);
 			mainGroup = 6197BAB0305BC89A00D52F25;

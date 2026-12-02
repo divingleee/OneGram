@@ -6,12 +6,18 @@ struct SettingsView: View {
     @ObservedObject var updater: AppUpdater
     @State private var selection: Pane? = .menuBar
 
-    private enum Pane: String, CaseIterable, Identifiable {
-        case menuBar = "菜单栏显示"
-        case sampling = "采样"
-        case general = "通用"
+    private enum Pane: CaseIterable, Identifiable {
+        case menuBar, sampling, general
 
         var id: Self { self }
+
+        var title: LocalizedStringKey {
+            switch self {
+            case .menuBar: return "菜单栏显示"
+            case .sampling: return "采样"
+            case .general: return "通用"
+            }
+        }
 
         var icon: String {
             switch self {
@@ -26,7 +32,7 @@ struct SettingsView: View {
         let pane = selection ?? .menuBar
         NavigationSplitView {
             List(Pane.allCases, selection: $selection) { item in
-                Label(item.rawValue, systemImage: item.icon)
+                Label(item.title, systemImage: item.icon)
                     .tag(item)
             }
             .listStyle(.sidebar)
@@ -41,6 +47,7 @@ struct SettingsView: View {
             .id(pane)
         }
         .navigationSplitViewStyle(.balanced)
+        .navigationTitle(settings.language.localized("OneGram 偏好设置"))
         .frame(width: 660, height: 500)
     }
 
@@ -91,7 +98,7 @@ struct SettingsView: View {
 
                 Picker("展示进程数", selection: $settings.processDisplayCount) {
                     ForEach(AppSettings.processDisplayCountOptions, id: \.self) { count in
-                        Text("\(count)").tag(count)
+                        Text(count, format: .number).tag(count)
                     }
                 }
                 .pickerStyle(.inline)
@@ -99,6 +106,13 @@ struct SettingsView: View {
 
         case .general:
             Section("通用") {
+                Picker("语言", selection: $settings.language) {
+                    ForEach(AppLanguage.allCases) { language in
+                        Text(verbatim: language.displayName).tag(language)
+                    }
+                }
+                .pickerStyle(.menu)
+
                 Toggle("登录时启动", isOn: launchAtLogin.binding)
 
                 if launchAtLogin.needsApproval {

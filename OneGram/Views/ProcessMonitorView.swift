@@ -15,7 +15,7 @@ struct ProcessMonitorView: View {
     @State private var pendingTermination: ProcessSample?
     @State private var showsTerminationAlert = false
     @State private var isTerminating = false
-    @State private var notice: String?
+    @State private var terminationError: LocalizedStringResource?
     private let columnSpacing: CGFloat = 14
     private let isStandalone: Bool
 
@@ -25,15 +25,21 @@ struct ProcessMonitorView: View {
         _monitor = StateObject(wrappedValue: ProcessMonitor(settings: settings))
     }
 
-    private enum ProcessColumn: String, CaseIterable {
-        case name = "进程名称"
-        case app = "所属 App"
-        case download = "下载速度"
-        case cpu = "CPU 使用率"
-        case memory = "内存占用"
-        case pid = "PID"
-        case port = "端口号"
-        case user = "启动用户"
+    private enum ProcessColumn: CaseIterable {
+        case name, app, download, cpu, memory, pid, port, user
+
+        var title: LocalizedStringKey {
+            switch self {
+            case .name: return "进程名称"
+            case .app: return "所属 App"
+            case .download: return "下载速度"
+            case .cpu: return "CPU 使用率"
+            case .memory: return "内存占用"
+            case .pid: return "PID"
+            case .port: return "端口号"
+            case .user: return "启动用户"
+            }
+        }
 
         var leadingPadding: CGFloat { self == .name ? 8 : 0 }
 
@@ -52,8 +58,15 @@ struct ProcessMonitorView: View {
 
     private var query: String { search.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    private var status: String? {
-        notice ?? (monitor.snapshot?.hasNetworkData == false ? "网络速率暂不可用" : nil)
+    private var status: LocalizedStringKey? {
+        monitor.snapshot?.hasNetworkData == false ? "网络速率暂不可用" : nil
+    }
+
+    private var showsTerminationError: Binding<Bool> {
+        Binding(
+            get: { terminationError != nil },
+            set: { if !$0 { terminationError = nil } }
+        )
     }
 
     private var selectedProcess: ProcessSample? {
@@ -73,16 +86,24 @@ struct ProcessMonitorView: View {
     var body: some View {
         let displayedRows = rows
         VStack(alignment: .leading, spacing: 12) {
-            header
+            header.alert("结束进程失败", isPresented: showsTerminationError, presenting: terminationError) { _ in
+                Button("好", role: .cancel) {}
+            } message: { error in
+                Text(verbatim: settings.language.localized(error))
+            }
             processTable(displayedRows)
-                .frame(height: 300)
+                .frame(height: 350)
                 .overlay {
                     if monitor.snapshot == nil {
                         ProgressView("正在采集进程…").controlSize(.small)
                     } else if monitor.snapshot?.rows.isEmpty == true {
                         ContentUnavailableView("暂时无法读取进程", systemImage: "waveform.path")
                     } else if displayedRows.isEmpty {
-                        ContentUnavailableView.search(text: query)
+                        ContentUnavailableView {
+                            Label("未找到「\(query)」", systemImage: "magnifyingglass")
+                        } description: {
+                            Text("请检查拼写或尝试其他搜索词。")
+                        }
                     }
                 }
             if !isStandalone || status != nil {
@@ -117,7 +138,7 @@ struct ProcessMonitorView: View {
             hoveredProcessID = nil
             pendingTermination = nil
             showsTerminationAlert = false
-            notice = nil
+            terminationError = nil
         }
     }
 
@@ -137,6 +158,7 @@ struct ProcessMonitorView: View {
     private func selectedProcessControls(_ process: ProcessSample) -> some View {
         let title = process.appName.map { "\(process.name)（\($0)）" } ?? process.name
         let restriction = process.terminationRestriction ?? (isTerminating ? "正在发送结束请求，请稍候。" : nil)
+        let language = settings.language
         let canTerminate = restriction == nil
         let tint = colorScheme == .dark
             ? Color(red: 0.88, green: 0.59, blue: 0.59)
@@ -151,7 +173,6 @@ struct ProcessMonitorView: View {
                 .help(title)
 
             Button {
-                notice = nil
                 pendingTermination = process
                 showsTerminationAlert = isStandalone
             } label: {
@@ -165,10 +186,10 @@ struct ProcessMonitorView: View {
             .buttonStyle(.plain)
             .disabled(!canTerminate)
             .accessibilityLabel("结束 \(process.name)")
-            .help(restriction ?? "结束所选进程")
+            .help(language.localized(restriction ?? "结束所选进程"))
             .overlay {
                 if let restriction {
-                    ProcessRestrictionTooltip(text: restriction)
+                    ProcessRestrictionTooltip(text: language.localized(restriction))
                         .accessibilityHidden(true)
                 }
             }
@@ -179,7 +200,7 @@ struct ProcessMonitorView: View {
         VStack(spacing: 0) {
             HStack(spacing: columnSpacing) {
                 ForEach(ProcessColumn.allCases, id: \.self) { column in
-                    Text(column.rawValue)
+                    Text(column.title)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .padding(.leading, column.leadingPadding)
@@ -223,7 +244,8 @@ struct ProcessMonitorView: View {
         } label: {
             HStack(spacing: columnSpacing) {
                 textCell(.name, process.name).help(process.name)
-                textCell(.app, process.appName ?? "—").help(process.appName ?? "独立进程")
+                textCell(.app, process.appName ?? "—")
+                    .help(process.appName ?? settings.language.localized("独立进程"))
                 textCell(.download, process.downloadRate.map {
                     if $0 < 1024 { return "\($0) B/s" }
                     return ByteCountFormatter.string(fromByteCount: Int64(clamping: $0), countStyle: .binary) + "/s"
@@ -233,7 +255,7 @@ struct ProcessMonitorView: View {
                          numeric: true)
                 textCell(.pid, String(process.id.pid), numeric: true)
                 textCell(.port, ports.isEmpty ? "—" : ports, numeric: true)
-                    .help(ports.isEmpty ? "无可显示的本地端口" : ports)
+                    .help(ports.isEmpty ? settings.language.localized("无可显示的本地端口") : ports)
                 textCell(.user, process.user).help(process.user)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -257,7 +279,7 @@ struct ProcessMonitorView: View {
             .lineLimit(1)
             .padding(.leading, column.leadingPadding)
             .frame(width: column.width, height: 26, alignment: .leading)
-            .accessibilityLabel(column.rawValue)
+            .accessibilityLabel(column.title)
             .accessibilityValue(value)
     }
 
@@ -311,9 +333,9 @@ struct ProcessMonitorView: View {
         pendingTermination = nil
         isTerminating = true
         Task {
-            let result = await monitor.terminate(process, force: force)
+            let error = await monitor.terminate(process, force: force)
             isTerminating = false
-            if isVisible { notice = result }
+            if isVisible { terminationError = error }
         }
     }
 }

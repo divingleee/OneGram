@@ -38,6 +38,7 @@ final class AppSettings: ObservableObject {
         static let dockIcon = "showDockIcon"     // 是否在 Dock 中显示图标
         static let menuBarIcon = "showMenuBarIcon" // 是否在菜单栏显示小狗图标
         static let textColor = "menuBarTextColor"  // 菜单栏文字颜色（白 / 黑）
+        static let language = "appLanguage"
     }
 
     // @Published：被它修饰的属性一旦变化，就会通知订阅它的界面刷新。
@@ -80,6 +81,13 @@ final class AppSettings: ObservableObject {
         didSet {
             guard showQuickMenu != oldValue else { return }
             defaults.set(showQuickMenu, forKey: Key.quickMenu)
+        }
+    }
+
+    @Published var language: AppLanguage {
+        didSet {
+            guard language != oldValue else { return }
+            defaults.set(language.rawValue, forKey: Key.language)
         }
     }
 
@@ -149,6 +157,8 @@ final class AppSettings: ObservableObject {
         let displayCount = defaults.integer(forKey: Key.processDisplayCount)
         self.processDisplayCount = Self.processDisplayCountOptions.contains(displayCount) ? displayCount : 20
         self.showQuickMenu = defaults.bool(forKey: Key.quickMenu)
+        self.language = defaults.string(forKey: Key.language)
+            .flatMap(AppLanguage.init(rawValue:)) ?? .simplifiedChinese
 
         // object(forKey:) 返回 Any?，转成 Bool 判断；没存过时默认 true（显示 Dock 图标）。
         self.showDockIcon = defaults.object(forKey: Key.dockIcon) as? Bool ?? true

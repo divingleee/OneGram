@@ -52,17 +52,16 @@ final class ProcessMonitor: ObservableObject {
         }
     }
 
-    func terminate(_ process: ProcessSample, force: Bool) async -> String {
+    func terminate(_ process: ProcessSample, force: Bool) async -> LocalizedStringResource? {
         if let restriction = process.terminationRestriction { return restriction }
         // 系统可能重用 PID。发送信号前核对进程的启动时间和所属用户。
         guard let current = await ProcessMonitorCommands.processes(pid: process.id.pid),
               ProcessCollector.matches(process, output: current) else {
             return "该进程已退出或已更换，请刷新后再试。"
         }
-        let action = force ? "强制结束" : "结束"
         guard kill(process.id.pid, force ? SIGKILL : SIGTERM) == 0 else {
-            return "无法\(action) \(process.name)。"
+            return force ? "无法强制结束 \(process.name)。" : "无法结束 \(process.name)。"
         }
-        return "已向 \(process.name) 发送\(action)请求。"
+        return nil
     }
 }

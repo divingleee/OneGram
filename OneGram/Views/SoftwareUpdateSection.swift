@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SoftwareUpdateSection: View {
     @ObservedObject var updater: AppUpdater
+    @Environment(\.locale) private var locale
 
     var body: some View {
         Section("软件更新") {
@@ -26,7 +27,7 @@ struct SoftwareUpdateSection: View {
                         .textSelection(.enabled)
 
                     if let status {
-                        Text(status)
+                        status
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -90,27 +91,29 @@ struct SoftwareUpdateSection: View {
         }
     }
 
-    private func actionLabel(_ title: String) -> some View {
+    private func actionLabel(_ title: LocalizedStringKey) -> some View {
         Text(title)
             .frame(minWidth: 68)
     }
 
-    private var status: String? {
+    private var status: Text? {
         if let update = updater.update {
             switch updater.downloadState {
-            case .idle: return "可更新至 \(update.tag)"
-            case .downloading: return "正在下载安装包…"
-            case .ready(_, true): return "已保存到「下载」。退出 OneGram 后，将新版拖到「应用程序」替换。"
-            case .ready(_, false): return "安装包已保存到「下载」。打开失败，可重试。"
-            case .failed(let message): return message
+            case .idle: return Text("可更新至 \(update.tag)")
+            case .downloading: return Text("正在下载安装包…")
+            case .ready(_, true): return Text("已保存到「下载」。退出 OneGram 后，将新版拖到「应用程序」替换。")
+            case .ready(_, false): return Text("安装包已保存到「下载」。打开失败，可重试。")
+            case .failed(var message):
+                message.locale = locale
+                return Text(verbatim: String(localized: message))
             }
         }
 
         switch updater.checkState {
         case .idle: return nil
-        case .checking: return "正在检查新版本…"
-        case .complete: return "已是最新版本"
-        case .failed: return "检查失败，请重试"
+        case .checking: return Text("正在检查新版本…")
+        case .complete: return Text("已是最新版本")
+        case .failed: return Text("检查失败，请重试")
         }
     }
 }

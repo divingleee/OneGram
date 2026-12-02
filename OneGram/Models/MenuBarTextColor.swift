@@ -6,7 +6,7 @@
 //  原始值（rawValue）会存进 UserDefaults。
 //
 
-import Foundation
+import SwiftUI
 
 enum MenuBarTextColor: String, CaseIterable, Identifiable {
     case white
@@ -14,8 +14,7 @@ enum MenuBarTextColor: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    // 展示给用户的中文名（偏好设置里用）。
-    var title: String {
+    var title: LocalizedStringKey {
         switch self {
         case .white: return "白色"
         case .black: return "黑色"

@@ -48,8 +48,15 @@ struct OneGramApp: App {
 
     // @StateObject = 由这个 App「自己持有」的对象，全生命周期只创建一次。
     // 数据变化时，用到它们的界面会自动刷新。
-    @StateObject private var viewModel = MenuBarViewModel()
+    @StateObject private var viewModel: MenuBarViewModel
     @StateObject private var launchAtLogin = LaunchAtLogin()
+    @StateObject private var settings: AppSettings
+
+    init() {
+        let settings = AppSettings()
+        _settings = StateObject(wrappedValue: settings)
+        _viewModel = StateObject(wrappedValue: MenuBarViewModel(settings: settings))
+    }
 
     // body 描述这个 App 有哪些「场景（Scene）」。
     // Scene 不是普通界面，而是系统级窗口/菜单栏的声明。
@@ -60,9 +67,10 @@ struct OneGramApp: App {
         //   - 第一个闭包 { }  = 点击后弹出的内容
         //   - label: 闭包      = 菜单栏上直接显示的图标与文字（常驻可见）
         MenuBarExtra {
-            MenuBarContentView(settings: viewModel.settings)
+            MenuBarContentView(settings: settings)
+                .environment(\.locale, settings.language.locale)
         } label: {
-            MenuBarLabelView(viewModel: viewModel, settings: viewModel.settings)
+            MenuBarLabelView(viewModel: viewModel, settings: settings)
         }
         // .window 样式：点击后弹出的是一个 SwiftUI popover（可用任意布局），
         // 而不是原生菜单。注意：这会失去原生菜单的键盘导航与右键打开能力。
@@ -72,11 +80,13 @@ struct OneGramApp: App {
         // Settings 是 macOS 原生首选项窗口：⌘, 或点击「偏好设置…」时出现。
         // 系统会自动记住它的位置，并且不会出现在 Dock / 程序切换里。
         Settings {
-            SettingsView(settings: viewModel.settings, launchAtLogin: launchAtLogin, updater: appDelegate.updater)
+            SettingsView(settings: settings, launchAtLogin: launchAtLogin, updater: appDelegate.updater)
+                .environment(\.locale, settings.language.locale)
         }
 
-        Window("OneGram 进程监控", id: ProcessMonitorView.windowID) {
-            ProcessMonitorView(settings: viewModel.settings, isStandalone: true)
+        Window(settings.language.localized("OneGram 进程监控"), id: ProcessMonitorView.windowID) {
+            ProcessMonitorView(settings: settings, isStandalone: true)
+                .environment(\.locale, settings.language.locale)
         }
         .defaultLaunchBehavior(.suppressed)
         .defaultPosition(.center)

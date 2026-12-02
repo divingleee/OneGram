@@ -38,7 +38,7 @@ struct MenuBarContentView: View {
         }
     }
 
-    private func actionLabel(_ title: String, icon: String) -> some View {
+    private func actionLabel(_ title: LocalizedStringKey, icon: String) -> some View {
         Label(title, systemImage: icon)
             .frame(maxWidth: .infinity, alignment: .leading)
     }

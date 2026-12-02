@@ -7,7 +7,7 @@
 //  网络的上行和下行是**两个独立开关**，各占一个 case。
 //
 
-import Foundation
+import SwiftUI
 
 // String  : 每个枚举值背后都有一个字符串（rawValue），用来存进 UserDefaults。
 // CaseIterable : 让编译器自动生成 allCases，可以遍历全部指标。
@@ -22,8 +22,7 @@ enum MetricType: String, CaseIterable, Identifiable {
     // Identifiable 协议要求有 id；用 rawValue 当 id 最省事。
     var id: String { rawValue }
 
-    // 展示给用户的中文名（下拉菜单、偏好设置里用）。
-    var title: String {
+    var title: LocalizedStringKey {
         switch self {
         case .cpu:      return "CPU 使用率"
         case .gpu:      return "GPU 使用率"

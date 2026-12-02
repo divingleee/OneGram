@@ -9,7 +9,7 @@ final class AppUpdater: ObservableObject {
     }
 
     enum DownloadState: Equatable {
-        case idle, downloading, ready(URL, opened: Bool), failed(String)
+        case idle, downloading, ready(URL, opened: Bool), failed(LocalizedStringResource)
     }
 
     @Published private(set) var update: AppUpdate?
@@ -101,7 +101,7 @@ final class AppUpdater: ObservableObject {
             openInstaller(package)
         } catch {
             guard self.update == update else { return }
-            let message: String
+            let message: LocalizedStringResource
             switch error {
             case GitHubUpdates.DownloadError.invalidPackage:
                 message = "安装包校验失败，请重新下载。"
