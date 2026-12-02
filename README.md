@@ -4,9 +4,9 @@
 
 **[下载最新版][release]** · Apple 芯片 Mac · macOS 27 或更新版本
 
-![OneGram 菜单栏和进程监控界面，列表中选中了下载速度最高的 Safari 进程](docs/images/menu-bar-process-monitor.png)
+[![OneGram 的 CPU、GPU、内存和网络速率指标显示在 macOS 菜单栏中](docs/images/menu-bar.png)](docs/images/menu-bar.png)
 
-*OneGram v0.0.8 界面，使用示例进程和指标。*
+![OneGram 独立进程监控窗口，显示下载速度、CPU 使用率、内存占用和端口号](docs/images/menu-bar-process-monitor.png)
 
 ## 看指标，找进程
 
