@@ -39,7 +39,7 @@
 
 如果 OneGram 帮你省下了一点排查卡顿的时间，欢迎随心请我喝杯咖啡。每一份支持，都是我继续维护和打磨它的动力。
 
-<img src="docs/images/wechat-pay.png" alt="wechat-pay" style="zoom:50%;" />
+<img src="docs/images/wechat-pay.png" alt="wechat-pay" style="zoom:30%;" />
 
 ## 反馈
 
