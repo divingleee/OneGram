@@ -35,6 +35,12 @@
 | 平均 CPU 占用（单核满载为 100%） | **1.30%** |
 | 物理内存占用（每秒采样，取中位数） | **48.5 MiB** |
 
+## 支持 OneGram
+
+如果 OneGram 帮你省下了一点排查卡顿的时间，欢迎随心请我喝杯咖啡。每一份支持，都是我继续维护和打磨它的动力。
+
+<img src="docs/images/wechat-pay.png" alt="微信收款码" width="180">
+
 ## 反馈
 
 欢迎[提交 GitHub Issue][issues]，或联系 `meiyoudidedizhu@gmail.com`。
