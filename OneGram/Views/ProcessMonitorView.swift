@@ -303,8 +303,7 @@ struct ProcessMonitorView: View {
             HStack(spacing: 10) {
                 if !isStandalone {
                     Button {
-                        NSApp.activate()
-                        openSettings()
+                        WindowActivator.openSettings(openSettings)
                     } label: {
                         Label("偏好设置", systemImage: "gearshape")
                     }

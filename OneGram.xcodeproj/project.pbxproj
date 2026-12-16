@@ -6,8 +6,39 @@
 	objectVersion = 110;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		72A1B2C30000000000000006 /* FinderSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72A1B2C30000000000000002 /* FinderSync.swift */; };
+		72A1B2C30000000000000007 /* OneGramFinderSync.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 72A1B2C30000000000000001 /* OneGramFinderSync.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		72A1B2C3000000000000000D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6197BAB1305BC89A00D52F25 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 72A1B2C3000000000000000C;
+			remoteInfo = OneGramFinderSync;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		72A1B2C3000000000000000B /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			dstPath = "";
+			dstSubfolder = PlugIns;
+			files = (
+				72A1B2C30000000000000007 /* OneGramFinderSync.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		6197BAB9305BC89A00D52F25 /* OneGram.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OneGram.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		72A1B2C30000000000000001 /* OneGramFinderSync.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OneGramFinderSync.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		72A1B2C30000000000000002 /* FinderSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderSync.swift; sourceTree = "<group>"; };
+		72A1B2C30000000000000003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		72A1B2C30000000000000004 /* OneGramFinderSync.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OneGramFinderSync.entitlements; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718290A0B0C /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		EF5DCFA17D834AD7ACC79692 /* OneGramVersion.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = OneGramVersion.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -26,6 +57,11 @@
 			files = (
 			);
 		};
+		72A1B2C30000000000000009 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -35,6 +71,7 @@
 				A1B2C3D4E5F60718290A0B0C /* README.md */,
 				EF5DCFA17D834AD7ACC79692 /* OneGramVersion.xcconfig */,
 				6197BABB305BC89A00D52F25 /* OneGram */,
+				72A1B2C30000000000000005 /* OneGramFinderSync */,
 				6197BABA305BC89A00D52F25 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -43,8 +80,19 @@
 			isa = PBXGroup;
 			children = (
 				6197BAB9305BC89A00D52F25 /* OneGram.app */,
+				72A1B2C30000000000000001 /* OneGramFinderSync.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		72A1B2C30000000000000005 /* OneGramFinderSync */ = {
+			isa = PBXGroup;
+			children = (
+				72A1B2C30000000000000002 /* FinderSync.swift */,
+				72A1B2C30000000000000003 /* Info.plist */,
+				72A1B2C30000000000000004 /* OneGramFinderSync.entitlements */,
+			);
+			path = OneGramFinderSync;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -57,8 +105,12 @@
 				6197BAB5305BC89A00D52F25 /* Sources */,
 				6197BAB6305BC89A00D52F25 /* Frameworks */,
 				6197BAB7305BC89A00D52F25 /* Resources */,
+				72A1B2C3000000000000000B /* Embed Foundation Extensions */,
 			);
 			buildRules = (
+			);
+			dependencies = (
+				72A1B2C3000000000000000E /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				6197BABB305BC89A00D52F25 /* OneGram */,
@@ -67,6 +119,21 @@
 			productName = OneGram;
 			productReference = 6197BAB9305BC89A00D52F25 /* OneGram.app */;
 			productType = "com.apple.product-type.application";
+		};
+		72A1B2C3000000000000000C /* OneGramFinderSync */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 72A1B2C30000000000000011 /* Build configuration list for PBXNativeTarget "OneGramFinderSync" */;
+			buildPhases = (
+				72A1B2C30000000000000008 /* Sources */,
+				72A1B2C30000000000000009 /* Frameworks */,
+				72A1B2C3000000000000000A /* Resources */,
+			);
+			buildRules = (
+			);
+			name = OneGramFinderSync;
+			productName = OneGramFinderSync;
+			productReference = 72A1B2C30000000000000001 /* OneGramFinderSync.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -79,6 +146,9 @@
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
 					6197BAB8305BC89A00D52F25 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					72A1B2C3000000000000000C = {
 						CreatedOnToolsVersion = 27.0;
 					};
 				};
@@ -99,12 +169,18 @@
 			projectRoot = "";
 			targets = (
 				6197BAB8305BC89A00D52F25 /* OneGram */,
+				72A1B2C3000000000000000C /* OneGramFinderSync */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		6197BAB7305BC89A00D52F25 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		72A1B2C3000000000000000A /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
 			);
@@ -117,7 +193,21 @@
 			files = (
 			);
 		};
+		72A1B2C30000000000000008 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+				72A1B2C30000000000000006 /* FinderSync.swift in Sources */,
+			);
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		72A1B2C3000000000000000E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 72A1B2C3000000000000000C /* OneGramFinderSync */;
+			targetProxy = 72A1B2C3000000000000000D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		6197BAC2305BC89B00D52F25 /* Debug configuration for PBXProject "OneGram" */ = {
@@ -302,6 +392,54 @@
 			};
 			name = Release;
 		};
+		72A1B2C3000000000000000F /* Debug configuration for PBXNativeTarget "OneGramFinderSync" */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = EF5DCFA17D834AD7ACC79692 /* OneGramVersion.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = OneGramFinderSync/OneGramFinderSync.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = OneGramFinderSync/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.max.OneGram.FinderSync;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		72A1B2C30000000000000010 /* Release configuration for PBXNativeTarget "OneGramFinderSync" */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = EF5DCFA17D834AD7ACC79692 /* OneGramVersion.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = OneGramFinderSync/OneGramFinderSync.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = OneGramFinderSync/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.max.OneGram.FinderSync;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -318,6 +456,14 @@
 			buildConfigurations = (
 				6197BAC5305BC89B00D52F25 /* Debug configuration for PBXNativeTarget "OneGram" */,
 				6197BAC6305BC89B00D52F25 /* Release configuration for PBXNativeTarget "OneGram" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		72A1B2C30000000000000011 /* Build configuration list for PBXNativeTarget "OneGramFinderSync" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				72A1B2C3000000000000000F /* Debug configuration for PBXNativeTarget "OneGramFinderSync" */,
+				72A1B2C30000000000000010 /* Release configuration for PBXNativeTarget "OneGramFinderSync" */,
 			);
 			defaultConfigurationName = Release;
 		};

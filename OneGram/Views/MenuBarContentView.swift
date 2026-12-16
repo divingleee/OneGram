@@ -10,15 +10,13 @@ struct MenuBarContentView: View {
         if settings.showQuickMenu {
             VStack(spacing: 5) {
                 Button {
-                    NSApp.activate()
-                    openWindow(id: ProcessMonitorView.windowID)
+                    WindowActivator.openWindow(id: ProcessMonitorView.windowID, using: openWindow)
                 } label: {
                     actionLabel("进程监控", icon: "waveform.path")
                 }
 
                 Button {
-                    NSApp.activate()
-                    openSettings()
+                    WindowActivator.openSettings(openSettings)
                 } label: {
                     actionLabel("偏好设置", icon: "gearshape")
                 }

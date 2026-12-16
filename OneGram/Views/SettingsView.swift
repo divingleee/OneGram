@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var settings: AppSettings
     @ObservedObject var launchAtLogin: LaunchAtLogin
+    @ObservedObject var rightClickService: RightClickService
     @ObservedObject var updater: AppUpdater
     @State private var selection: Pane? = .menuBar
 
@@ -49,6 +50,9 @@ struct SettingsView: View {
         .navigationSplitViewStyle(.balanced)
         .navigationTitle(settings.language.localized("OneGram 偏好设置"))
         .frame(width: 660, height: 500)
+        .onAppear {
+            rightClickService.refresh()
+        }
     }
 
     @ViewBuilder
@@ -132,6 +136,18 @@ struct SettingsView: View {
                 Text("关闭后本应用只保留菜单栏图标，不占用 Dock 和 ⌘Tab。")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+
+                Toggle("启动右键服务", isOn: rightClickService.binding)
+
+                Text("开启后，在访达中右键点击文件即可复制文件绝对路径。")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+
+                if let error = rightClickService.errorMessage {
+                    Text(error)
+                        .font(.footnote)
+                        .foregroundStyle(.red)
+                }
             }
 
             SoftwareUpdateSection(updater: updater)

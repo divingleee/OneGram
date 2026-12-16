@@ -73,9 +73,12 @@ jobs:
           APP="$RUNNER_TEMP/OneGram.xcarchive/Products/Applications/OneGram.app"
           test -d "$APP"
 
-          # Ad-hoc sign so the app runs on Apple Silicon without a Developer ID.
+          # Ad-hoc sign embedded extensions first (preserving App Sandbox entitlement), then the app bundle.
+          if [[ -d "$APP/Contents/PlugIns/OneGramFinderSync.appex" ]]; then
+            codesign --force --sign - --entitlements OneGramFinderSync/OneGramFinderSync.entitlements --timestamp=none "$APP/Contents/PlugIns/OneGramFinderSync.appex"
+          fi
           codesign --force --sign - --timestamp=none "$APP"
-          codesign --verify --verbose=2 "$APP"
+          codesign --verify --deep --verbose=2 "$APP"
 
           # dmgbuild lays out the volume (app on the left, Applications on the right)
           # and produces a compressed dmg without needing Finder.

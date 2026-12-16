@@ -50,6 +50,7 @@ struct OneGramApp: App {
     // 数据变化时，用到它们的界面会自动刷新。
     @StateObject private var viewModel: MenuBarViewModel
     @StateObject private var launchAtLogin = LaunchAtLogin()
+    @StateObject private var rightClickService = RightClickService()
     @StateObject private var settings: AppSettings
 
     init() {
@@ -80,8 +81,13 @@ struct OneGramApp: App {
         // Settings 是 macOS 原生首选项窗口：⌘, 或点击「偏好设置…」时出现。
         // 系统会自动记住它的位置，并且不会出现在 Dock / 程序切换里。
         Settings {
-            SettingsView(settings: settings, launchAtLogin: launchAtLogin, updater: appDelegate.updater)
-                .environment(\.locale, settings.language.locale)
+            SettingsView(
+                settings: settings,
+                launchAtLogin: launchAtLogin,
+                rightClickService: rightClickService,
+                updater: appDelegate.updater
+            )
+            .environment(\.locale, settings.language.locale)
         }
 
         Window(settings.language.localized("OneGram 进程监控"), id: ProcessMonitorView.windowID) {
