@@ -99,7 +99,7 @@ jobs:
           name: OneGram ${{ steps.version.outputs.tag }}
           tag_name: ${{ steps.version.outputs.tag }}
           prerelease: ${{ steps.version.outputs.prerelease }}
-          body: 优化已知问题
+          body: 增加右键复制文件绝对路径功能
           files: ${{ steps.package.outputs.dmg }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
